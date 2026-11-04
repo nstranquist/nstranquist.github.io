@@ -203,6 +203,7 @@ func TestAggregateArrivalScriptHonorsPrivacySignals(t *testing.T) {
 	script := string(body)
 	for _, want := range []string{
 		"navigator.globalPrivacyControl === true",
+		"navigator.webdriver === true",
 		`doNotTrack === "1"`,
 		`credentials: "omit"`,
 		`referrerPolicy: "no-referrer"`,

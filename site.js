@@ -31,7 +31,9 @@
   (function aggregateArrivals() {
     var endpoint = "https://profile-arrivals.nstranquist.workers.dev/e";
     var doNotTrack = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-    if (navigator.globalPrivacyControl === true || doNotTrack === "1" || doNotTrack === "yes") {
+    // Privacy signals opt out. An automated browser (navigator.webdriver),
+    // such as a production proof run, is not an arrival.
+    if (navigator.webdriver === true || navigator.globalPrivacyControl === true || doNotTrack === "1" || doNotTrack === "yes") {
       return;
     }
 

@@ -7,6 +7,7 @@
 - Product source, proof, and demo links send a fixed event, surface, and public catalog product ID.
 - Resume PDF links send `resume_pdf` with the surface `hero`, `experience`, or `footer` and no product.
 - Global Privacy Control and Do Not Track stop all sends.
+- An automated browser (`navigator.webdriver === true`) sends nothing, so production proof runs do not count as arrivals.
 - The site sends no cookie, visitor ID, IP address, user agent, referrer, query string, or free-form field.
 - A telemetry failure does not block navigation.
 
