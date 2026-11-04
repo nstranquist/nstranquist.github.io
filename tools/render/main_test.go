@@ -19,11 +19,15 @@ var requiredIDs = []string{
 	"product.session-pressure",
 }
 
+// forbidden tokens never appear on the site. Since 2026-11-03 the site
+// carries the career history (named employers, dates, and the claim-gated
+// Bayer numbers) from the nicos-resume career export, by Nico's decision.
+// Noise stays banned on every public surface.
 var forbidden = []string{
-	"noise", "getnoise.com", "Bayer", "Enhearten", "EduRAIN", "EduRain",
+	"noise", "Noise", "getnoise.com", "EduRAIN",
 	"SmartSpectra", "smartspectra", "nvault", "pw-harness", "Garrid",
 	"farm-game", "runescape-sim", "MemeBattle", "sol-surfer", "idle-time",
-	"1,000+", "30,000+", "3,400+", "$50M", "nicostranquist.com",
+	"3,400+", "$50M", "nicostranquist.com", "616-1916",
 }
 
 func repoRoot(t *testing.T) string {
@@ -71,20 +75,20 @@ func TestIndexIsASiteNotAGreeting(t *testing.T) {
 	if !strings.Contains(html, "public BM25 sample") {
 		t.Fatal("docs-puller sample wording missing")
 	}
-	if !strings.Contains(html, "docs-puller/releases/tag/v0.7.6") {
+	if !strings.Contains(html, "docs-puller/releases/tag/v0.8.2") {
 		t.Fatal("docs-puller release must match the live formal tag")
 	}
 	if !strings.Contains(html, "https://docs-puller-demo.nstranquist.workers.dev") {
 		t.Fatal("docs-puller live demo must be linked")
 	}
-	if !strings.Contains(html, "session-pressure/releases/tag/v0.1.0") {
-		t.Fatal("selected work must include SessionPressure v0.1.0")
+	if !strings.Contains(html, "session-pressure/releases/tag/v0.5.2") {
+		t.Fatal("selected work must include SessionPressure v0.5.2")
 	}
 	if !strings.Contains(html, "keepawake/releases/tag/v0.1.3") {
 		t.Fatal("Also on GitHub must include keepawake v0.1.3")
 	}
-	if !strings.Contains(html, "nicos-slot-dock/releases/tag/v0.3.6") {
-		t.Fatal("selected work must include Nicos Slot Dock v0.3.6")
+	if !strings.Contains(html, "nicos-slot-dock/releases/tag/v0.3.7") {
+		t.Fatal("selected work must include Nicos Slot Dock v0.3.7")
 	}
 	if !strings.Contains(html, "id=\"also-public\"") {
 		t.Fatal("index must include the Also on GitHub section")
@@ -140,6 +144,7 @@ func TestRenderCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	copyResumeExport(t, repoRoot(t), root)
 	if err := os.WriteFile(filepath.Join(root, "catalog.yaml"), raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -471,4 +476,100 @@ func parseAnchors(page string) []parsedAnchor {
 		out = append(out, a)
 	}
 	return out
+}
+
+func copyResumeExport(t *testing.T, from, to string) {
+	t.Helper()
+	entries, err := os.ReadDir(filepath.Join(from, "assets", "resume"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(to, "assets", "resume"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		payload, err := os.ReadFile(filepath.Join(from, "assets", "resume", entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(to, "assets", "resume", entry.Name()), payload, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// The Experience section is the career export, verbatim: every role, date,
+// and bullet appears, and the site never authors career text itself.
+func TestExperienceRendersTheCareerExportVerbatim(t *testing.T) {
+	site := loadTestCatalog(t)
+	html := renderIndex(site)
+	if !strings.Contains(html, `id="experience"`) || !strings.Contains(html, `data-section="experience"`) {
+		t.Fatal("index must render and link the Experience section")
+	}
+	for _, role := range site.Career.Experience {
+		for _, needle := range []string{role.Company, role.Title, role.Start + " – " + role.End} {
+			if !strings.Contains(html, xml(needle)) {
+				t.Errorf("experience missing %q", needle)
+			}
+		}
+		for _, bullet := range role.Bullets {
+			if !strings.Contains(html, "<li>"+xml(bullet)+"</li>") {
+				t.Errorf("experience missing bullet %q", bullet)
+			}
+		}
+	}
+	if !strings.Contains(html, "Resume "+site.Career.Version) {
+		t.Error("experience must name the resume version it renders")
+	}
+}
+
+func TestResumeLinksAreTrackedAndPointAtTheExportedPDF(t *testing.T) {
+	site := loadTestCatalog(t)
+	html := renderIndex(site)
+	for _, needle := range []string{
+		`href="` + site.Career.PDFHref + `" class="button" data-arrival-event="resume_pdf" data-arrival-surface="hero"`,
+		`href="` + site.Career.PDFHref + `" data-arrival-event="resume_pdf" data-arrival-surface="experience"`,
+		`href="/` + site.Career.PDFHref + `" data-arrival-event="resume_pdf" data-arrival-surface="footer"`,
+	} {
+		if !strings.Contains(html, needle) {
+			t.Errorf("missing resume link %s", needle)
+		}
+	}
+}
+
+func TestSiteNeverCarriesAPhoneNumber(t *testing.T) {
+	site := loadTestCatalog(t)
+	for name, page := range map[string]string{"index": renderIndex(site), "404": render404(site)} {
+		if match := sitePhonePattern.FindString(page); match != "" {
+			t.Errorf("%s renders a phone number %q", name, match)
+		}
+	}
+}
+
+func TestCareerExportMustMatchItsPDF(t *testing.T) {
+	root := t.TempDir()
+	copyResumeExport(t, repoRoot(t), root)
+	pdf := filepath.Join(root, "assets", "resume", loadTestCatalog(t).Career.PDF.Path)
+	if err := os.WriteFile(pdf, []byte("%PDF-1.7 tampered"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadPublicResume(root, "assets/resume/resume.json"); err == nil || !strings.Contains(err.Error(), "does not match the career export") {
+		t.Fatalf("error=%v, want a digest mismatch", err)
+	}
+}
+
+func TestIdentityMustMatchTheCareerExport(t *testing.T) {
+	root := t.TempDir()
+	copyResumeExport(t, repoRoot(t), root)
+	raw, err := os.ReadFile(filepath.Join(repoRoot(t), "catalog.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	renamed := strings.Replace(string(raw), "name: Nicholas (Nico) Stranquist", "name: Someone Else", 1)
+	if err := os.WriteFile(filepath.Join(root, "catalog.yaml"), []byte(renamed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadCatalog(filepath.Join(root, "catalog.yaml")); err == nil || !strings.Contains(err.Error(), "must match the career export") {
+		t.Fatalf("error=%v, want an identity mismatch", err)
+	}
 }

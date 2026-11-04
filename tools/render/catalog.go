@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -17,6 +18,10 @@ type Catalog struct {
 	Principles    []Principle     `yaml:"principles"`
 	Footnote      string          `yaml:"footnote"`
 	Glossary      []GlossaryEntry `yaml:"glossary"`
+	// Resume is the repository-relative path of the nicos-resume career
+	// export. Career is loaded from it and is never authored here.
+	Resume string        `yaml:"resume"`
+	Career *PublicResume `yaml:"-"`
 }
 
 type Identity struct {
@@ -24,10 +29,12 @@ type Identity struct {
 	Role     string `yaml:"role"`
 	Location string `yaml:"location"`
 	Thesis   string `yaml:"thesis"`
-	Intro    string `yaml:"intro"`
-	GitHub   string `yaml:"github"`
-	LinkedIn string `yaml:"linkedin"`
-	Site     string `yaml:"site"`
+	// Availability is an optional one-line hiring signal shown above the name.
+	Availability string `yaml:"availability"`
+	Intro        string `yaml:"intro"`
+	GitHub       string `yaml:"github"`
+	LinkedIn     string `yaml:"linkedin"`
+	Site         string `yaml:"site"`
 }
 
 type GlossaryEntry struct {
@@ -36,14 +43,14 @@ type GlossaryEntry struct {
 }
 
 type Product struct {
-	ID       string `yaml:"id"`
-	Name     string `yaml:"name"`
-	Repo     string `yaml:"repo"`
-	URL      string `yaml:"url"`
-	ProofURL string `yaml:"proof_url"`
-	License  string `yaml:"license"`
-	Language string `yaml:"language"`
-	Lane     string `yaml:"lane"`
+	ID        string `yaml:"id"`
+	Name      string `yaml:"name"`
+	Repo      string `yaml:"repo"`
+	URL       string `yaml:"url"`
+	ProofURL  string `yaml:"proof_url"`
+	License   string `yaml:"license"`
+	Language  string `yaml:"language"`
+	Lane      string `yaml:"lane"`
 	Proof     string `yaml:"proof"`
 	DemoURL   string `yaml:"demo_url"`
 	DemoLabel string `yaml:"demo_label"`
@@ -74,6 +81,14 @@ func loadCatalog(path string) (Catalog, error) {
 	if err := cat.validate(); err != nil {
 		return Catalog{}, err
 	}
+	career, err := loadPublicResume(filepath.Dir(path), cat.Resume)
+	if err != nil {
+		return Catalog{}, err
+	}
+	if career.Name != cat.Identity.Name {
+		return Catalog{}, fmt.Errorf("identity.name %q must match the career export name %q", cat.Identity.Name, career.Name)
+	}
+	cat.Career = career
 	return cat, nil
 }
 
@@ -92,6 +107,9 @@ func (c Catalog) validate() error {
 	}
 	if len(c.Glossary) == 0 {
 		return fmt.Errorf("glossary is required")
+	}
+	if strings.TrimSpace(c.Resume) == "" {
+		return fmt.Errorf("resume (career export path) is required")
 	}
 	seen := map[string]struct{}{}
 	validate := func(label string, products []Product, requireRelease bool) error {

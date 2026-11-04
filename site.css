@@ -241,9 +241,6 @@ nav a[aria-current="true"]::after {
   color: var(--fg);
 }
 
-.hero-actions {
-  margin: 1.5rem 0 0;
-}
 
 .text-link {
   color: var(--signal-text);
@@ -254,6 +251,121 @@ nav a[aria-current="true"]::after {
 .text-link:hover {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.hero-actions {
+  margin: 1.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  background: var(--signal);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(92, 124, 255, 0.32);
+}
+
+.button:focus-visible,
+.text-link:focus-visible {
+  outline: 2px solid var(--signal-text);
+  outline-offset: 3px;
+}
+
+.roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.role {
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.role:first-child {
+  padding-top: 0.35rem;
+}
+
+.role-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 1.5rem;
+}
+
+.role-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.role-title {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.role-dates {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.role-bullets {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 50rem;
+  margin: 0.7rem 0 0;
+  padding-left: 1.15rem;
+  line-height: 1.6;
+}
+
+.role-bullets li::marker {
+  color: var(--signal);
+}
+
+.role-education {
+  margin: 1.1rem 0 0;
+  color: var(--muted);
+}
+
+.role-education .role-company {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.section-head .meta a {
+  color: var(--signal-text);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
 }
 
 .hero {

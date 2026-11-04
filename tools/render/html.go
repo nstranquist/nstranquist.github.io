@@ -37,15 +37,28 @@ func renderIndex(cat Catalog) string {
 	b.WriteString(pageHead(id, id.Name, collapseWS(id.Thesis), id.Site+"/", "#catalog", "Skip to work"))
 	b.WriteString(siteHeader(id, true, len(cat.AlsoPublic) > 0))
 	b.WriteString("<main id=\"main\">\n")
+	career := cat.Career
+	kicker := collapseWS(id.Availability)
+	if kicker == "" {
+		kicker = "Public GitHub work"
+	}
 	b.WriteString("<section class=\"hero wrap\">\n")
-	b.WriteString("<p class=\"kicker\"><span class=\"kicker-dot\" aria-hidden=\"true\"></span>Public GitHub work</p>\n")
+	fmt.Fprintf(&b, "<p class=\"kicker\"><span class=\"kicker-dot\" aria-hidden=\"true\"></span>%s</p>\n", xml(kicker))
 	fmt.Fprintf(&b, "<h1>%s</h1>\n", xml(id.Name))
 	fmt.Fprintf(&b, "<p class=\"lede\">%s, %s.</p>\n", xml(id.Role), xml(id.Location))
 	for _, para := range splitParas(id.Intro) {
 		fmt.Fprintf(&b, "<p class=\"thesis\">%s</p>\n", xml(para))
 	}
-	b.WriteString("<p class=\"hero-actions\">" + href("#catalog", "text-link") + "See the work</a></p>\n")
-	b.WriteString("</section>\n")
+	b.WriteString("<p class=\"hero-actions\">")
+	fmt.Fprintf(&b, "%sResume (PDF)</a>", trackedHref(career.PDFHref, "button", "resume_pdf", "hero", ""))
+	b.WriteString(href("#experience", "text-link") + "Experience</a>")
+	b.WriteString(href("#catalog", "text-link") + "See the work</a>")
+	if career.Email != "" {
+		b.WriteString(href("mailto:"+career.Email, "text-link") + "Email</a>")
+	}
+	b.WriteString("</p>\n</section>\n")
+
+	b.WriteString(renderExperience(career))
 
 	b.WriteString("<section class=\"section wrap\" id=\"catalog\">\n")
 	b.WriteString("<div class=\"section-head\"><h2>Catalog</h2>")
@@ -136,8 +149,34 @@ func renderIndex(cat Catalog) string {
 	}
 	b.WriteString("</div>\n</section>\n")
 	b.WriteString("</main>\n")
-	b.WriteString(siteFooter(id, cat.Footnote))
+	b.WriteString(siteFooter(id, cat.Footnote, cat.Career))
 	b.WriteString("</body>\n</html>\n")
+	return b.String()
+}
+
+// renderExperience renders the career export verbatim. The text is the
+// claim-gated resume text, so the site never restates a number on its own.
+func renderExperience(career *PublicResume) string {
+	var b strings.Builder
+	b.WriteString("<section class=\"section wrap\" id=\"experience\">\n")
+	fmt.Fprintf(&b, "<div class=\"section-head\"><h2>Experience</h2><p class=\"meta\">Resume %s · %sPDF</a></p></div>\n",
+		xml(career.Version), trackedHref(career.PDFHref, "", "resume_pdf", "experience", ""))
+	b.WriteString("<ol class=\"roles\">\n")
+	for _, role := range career.Experience {
+		b.WriteString("<li class=\"role\"><div class=\"role-head\">")
+		fmt.Fprintf(&b, "<h3><span class=\"role-company\">%s</span> <span class=\"role-title\">%s</span></h3>", xml(role.Company), xml(role.Title))
+		fmt.Fprintf(&b, "<p class=\"role-dates\">%s – %s</p></div>", xml(role.Start), xml(role.End))
+		b.WriteString("<ul class=\"role-bullets\">")
+		for _, bullet := range role.Bullets {
+			fmt.Fprintf(&b, "<li>%s</li>", xml(bullet))
+		}
+		b.WriteString("</ul></li>\n")
+	}
+	b.WriteString("</ol>\n")
+	for _, school := range career.Education {
+		fmt.Fprintf(&b, "<p class=\"role-education\"><span class=\"role-company\">%s</span> · %s · %s</p>\n", xml(school.Institution), xml(school.Degree), xml(school.End))
+	}
+	b.WriteString("</section>\n")
 	return b.String()
 }
 
@@ -149,7 +188,7 @@ func render404(cat Catalog) string {
 	b.WriteString("<main id=\"main\" class=\"missing wrap\">\n<h1>Page not found.</h1>\n")
 	b.WriteString("<p>That page is not on this site. The home page lists the work.</p>\n")
 	b.WriteString("<p class=\"chips\">" + href("./", "chip") + "Return home</a></p>\n</main>\n")
-	b.WriteString(siteFooter(id, cat.Footnote))
+	b.WriteString(siteFooter(id, cat.Footnote, cat.Career))
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
 }
@@ -180,14 +219,15 @@ func pageHead(id Identity, title, description, canonical, skip, skipLabel string
 }
 
 func siteHeader(id Identity, onHome bool, alsoPublic bool) string {
-	catalog, also, approach := "#catalog", "#also-public", "#approach"
+	experience, catalog, also, approach := "#experience", "#catalog", "#also-public", "#approach"
 	if !onHome {
-		catalog, also, approach = "./#catalog", "./#also-public", "./#approach"
+		experience, catalog, also, approach = "./#experience", "./#catalog", "./#also-public", "./#approach"
 	}
 	var b strings.Builder
 	b.WriteString("<header class=\"site-header\">\n<div class=\"wrap\">\n")
 	b.WriteString(href("./", "brand") + markSVG() + "<span class=\"brand-name\">" + xml(id.Name) + "</span></a>\n")
 	b.WriteString("<nav aria-label=\"Primary\">\n")
+	fmt.Fprintf(&b, "%s</a>\n", navItem(experience, "experience", "Experience"))
 	fmt.Fprintf(&b, "%s</a>\n", navItem(catalog, "catalog", "Catalog"))
 	if alsoPublic {
 		fmt.Fprintf(&b, "%s</a>\n", navItem(also, "also-public", "Also on GitHub"))
@@ -201,11 +241,19 @@ func siteHeader(id Identity, onHome bool, alsoPublic bool) string {
 	return b.String()
 }
 
-func siteFooter(id Identity, note string) string {
+func siteFooter(id Identity, note string, career *PublicResume) string {
 	if collapseWS(note) == "" {
 		note = "Source is on GitHub."
 	}
-	return "<footer class=\"site-footer\">\n<div class=\"wrap\">\n<div><p class=\"brand-name\">" + xml(id.Name) + "</p><p class=\"boundary\">" + xml(collapseWS(note)) + "</p></div>\n<div class=\"footer-links\">" + trackedHref(id.GitHub, "", "github_profile", "footer", "") + "GitHub</a>" + trackedHref(id.LinkedIn, "", "linkedin_profile", "footer", "") + "LinkedIn</a></div>\n</div>\n</footer>\n"
+	links := trackedHref(id.GitHub, "", "github_profile", "footer", "") + "GitHub</a>" + trackedHref(id.LinkedIn, "", "linkedin_profile", "footer", "") + "LinkedIn</a>"
+	if career != nil {
+		// Root-absolute, so the link also works from 404.html at any depth.
+		links += trackedHref("/"+career.PDFHref, "", "resume_pdf", "footer", "") + "Resume (PDF)</a>"
+		if career.Email != "" {
+			links += href("mailto:"+career.Email, "") + "Email</a>"
+		}
+	}
+	return "<footer class=\"site-footer\">\n<div class=\"wrap\">\n<div><p class=\"brand-name\">" + xml(id.Name) + "</p><p class=\"boundary\">" + xml(collapseWS(note)) + "</p></div>\n<div class=\"footer-links\">" + links + "</div>\n</div>\n</footer>\n"
 }
 
 func markSVG() string {

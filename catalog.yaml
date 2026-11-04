@@ -2,13 +2,27 @@
 # Featured rows are selected work with a GitHub Release.
 # also_public holds other public source, including extracts without a tag.
 # Keep the story aligned with ~/dev/nstranquist/catalog.yaml.
+# The Experience section comes from the nicos-resume career export. Refresh it
+# with `make public-export` in ~/dev/nicos-resume; never edit it here.
 schema_version: 1
+resume: assets/resume/resume.json
 identity:
-  name: Nico Stranquist
-  role: Senior software engineer
-  location: St. Louis
-  thesis: Full-stack products, developer platforms, and AI systems.
-  intro: Full-stack products, developer platforms, and AI systems.
+  name: Nicholas (Nico) Stranquist
+  role: Senior Software Engineer
+  location: St. Louis, MO
+  availability: Open to senior software engineering roles
+  thesis: >-
+    Senior Software Engineer in St. Louis, MO. Developer platforms, full-stack
+    products, and AI tools. Career history, resume, and open-source work.
+  intro: |-
+    I build developer platforms, full-stack products, and AI tools. At Bayer, I
+    built the Backstage developer portal for 1,000+ developers and 30,000+
+    repositories, and I oversaw the company-wide Cursor and GitHub Copilot
+    rollout.
+
+    Since March 2026, I have open-sourced 10+ developer tools in Go,
+    TypeScript, and Swift. Each one below links to its source and its GitHub
+    release.
   github: https://github.com/nstranquist
   linkedin: https://linkedin.com/in/nstranquist
   site: https://nstranquist.github.io
@@ -17,11 +31,11 @@ featured:
     name: docs-puller
     repo: nstranquist/docs-puller
     url: https://github.com/nstranquist/docs-puller
-    proof_url: https://github.com/nstranquist/docs-puller/releases/tag/v0.7.6
+    proof_url: https://github.com/nstranquist/docs-puller/releases/tag/v0.8.2
     license: Apache-2.0
     language: Go
     lane: docs search
-    proof: v0.7.6
+    proof: v0.8.2
     demo_url: https://docs-puller-demo.nstranquist.workers.dev
     demo_label: Live demo
     summary: Search vendor and project docs on your machine.
@@ -36,16 +50,15 @@ featured:
     name: Nicos Catalog
     repo: nstranquist/nicos-catalog
     url: https://github.com/nstranquist/nicos-catalog
-    proof_url: https://github.com/nstranquist/nicos-catalog/releases/tag/v0.3.0
+    proof_url: https://github.com/nstranquist/nicos-catalog/releases/tag/v0.3.4
     license: Apache-2.0
     language: Go
     lane: software catalog
-    proof: v0.3.0
+    proof: v0.3.4
     summary: A local engine for software catalogs.
     detail: >-
       Full-text and relationship search, plugins, and a check when files no
-      longer match the catalog. Includes a local Explorer UI. The GitHub
-      release is v0.3.0.
+      longer match the catalog. Includes a local Explorer UI.
   - id: product.openbook
     name: Openbook
     repo: nstranquist/openbook
@@ -63,11 +76,11 @@ featured:
     name: agent-ops
     repo: nstranquist/agent-ops
     url: https://github.com/nstranquist/agent-ops
-    proof_url: https://github.com/nstranquist/agent-ops/releases/tag/v0.3.2
+    proof_url: https://github.com/nstranquist/agent-ops/releases/tag/v0.3.3
     license: MIT
     language: Go
     lane: agent tooling
-    proof: v0.3.2
+    proof: v0.3.3
     summary: Local records of what an AI agent did.
     detail: >-
       Records what an agent did, what it saw, and what it was allowed to call.
@@ -76,11 +89,11 @@ featured:
     name: Nicos Hidden Bar
     repo: nstranquist/nicos-hidden-menubar
     url: https://github.com/nstranquist/nicos-hidden-menubar
-    proof_url: https://github.com/nstranquist/nicos-hidden-menubar/releases/tag/v0.2.0
+    proof_url: https://github.com/nstranquist/nicos-hidden-menubar/releases/tag/v0.3.0
     license: GPL-3.0
     language: Swift
     lane: macOS app
-    proof: v0.2.0
+    proof: v0.3.0
     summary: Hide and reveal macOS menu-bar items.
     detail: >-
       Visible, hidden, and always-hidden regions, notch-safe overflow, and a
@@ -89,25 +102,25 @@ featured:
     name: Nicos Slot Dock
     repo: nstranquist/nicos-slot-dock
     url: https://github.com/nstranquist/nicos-slot-dock
-    proof_url: https://github.com/nstranquist/nicos-slot-dock/releases/tag/v0.3.6
+    proof_url: https://github.com/nstranquist/nicos-slot-dock/releases/tag/v0.3.7
     license: MIT
     language: Swift
     lane: macOS app
-    proof: v0.3.6
+    proof: v0.3.7
     summary: A native launcher strip next to the macOS Dock.
     detail: >-
       Custom app, file, and URL slots, optional Dock merge or mirror, running-app
-      badges, and a reveal from the screen edge or the menu bar. Public source.
-      No signed download yet.
+      badges, and a reveal from the screen edge or the menu bar. The release
+      includes a notarized, Developer ID-signed download.
   - id: product.jobkit
     name: JobKit
     repo: nstranquist/jobkit
     url: https://github.com/nstranquist/jobkit
-    proof_url: https://github.com/nstranquist/jobkit/releases/tag/v0.9.0
+    proof_url: https://github.com/nstranquist/jobkit/releases/tag/v0.10.1
     license: MIT
     language: Go
     lane: job search
-    proof: v0.9.0
+    proof: v0.10.1
     summary: An offline job-search and resume CLI.
     detail: >-
       Profiles, eligibility rules, and apply packages you review before sending.
@@ -116,11 +129,11 @@ featured:
     name: SessionPressure
     repo: nstranquist/session-pressure
     url: https://github.com/nstranquist/session-pressure
-    proof_url: https://github.com/nstranquist/session-pressure/releases/tag/v0.1.0
+    proof_url: https://github.com/nstranquist/session-pressure/releases/tag/v0.5.2
     license: Apache-2.0
     language: Go
     lane: host admission
-    proof: v0.1.0
+    proof: v0.5.2
     summary: Host admission for concurrent coding agents on one Mac.
     detail: >-
       Reads CPU, memory, thermal, and disk-write pressure, then admits or
@@ -150,11 +163,11 @@ also_public:
     name: SnapRef
     repo: nstranquist/snapref
     url: https://github.com/nstranquist/snapref
-    proof_url: https://github.com/nstranquist/snapref/tree/v0.2.0-rc.1
+    proof_url: https://github.com/nstranquist/snapref/releases/tag/v0.2.0-rc.2
     license: Apache-2.0
     language: Go
     lane: browser automation
-    proof: v0.2.0-rc.1
+    proof: v0.2.0-rc.2
     summary: Local browser automation for agents.
   - id: product.ngtm
     name: Nicos GTM
@@ -180,11 +193,11 @@ also_public:
     name: Nicos Window Switcher
     repo: nstranquist/nicos-window-switcher
     url: https://github.com/nstranquist/nicos-window-switcher
-    proof_url: https://github.com/nstranquist/nicos-window-switcher
+    proof_url: https://github.com/nstranquist/nicos-window-switcher/releases/tag/v0.1.0
     license: MIT
     language: Swift
     lane: macOS app
-    proof: no public tag
+    proof: v0.1.0
     summary: macOS window switcher. Lists windows, not apps.
 toolbox:
   - Go
