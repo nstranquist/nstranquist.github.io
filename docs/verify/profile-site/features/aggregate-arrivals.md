@@ -5,6 +5,7 @@
 - The home page sends one aggregate `pageview` event.
 - GitHub and LinkedIn profile links send fixed profile-link events.
 - Product source, proof, and demo links send a fixed event, surface, and public catalog product ID.
+- Resume PDF links send `resume_pdf` with the surface `hero`, `experience`, or `footer` and no product.
 - Global Privacy Control and Do Not Track stop all sends.
 - The site sends no cookie, visitor ID, IP address, user agent, referrer, query string, or free-form field.
 - A telemetry failure does not block navigation.

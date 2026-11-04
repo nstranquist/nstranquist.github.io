@@ -4,6 +4,7 @@ This map defines the public behavior that must work before `nstranquist.github.i
 
 - [Catalog and public proof](features/catalog-and-public-proof.md)
 - [Privacy-safe aggregate arrivals](features/aggregate-arrivals.md)
+- [Career history and resume](features/career-and-resume.md)
 
 ## Automated production proof
 

@@ -21,7 +21,7 @@
 Preconditions: Run `make serve` from the repository root and use the managed browser session named `nstranquist-profile-verify`.
 
 1. Open `http://127.0.0.1:8766/`.
-2. Confirm that the page heading is `Nico Stranquist` and the Catalog table is visible.
+2. Confirm that the page heading is `Nicholas (Nico) Stranquist` and the Catalog table is visible.
 3. Select the `docs-puller` catalog toggle.
 4. Confirm that its detail region is visible and contains Source, Release, and Live demo links.
 5. Select the toggle again and confirm that the detail region is hidden.

@@ -8,13 +8,21 @@ steps:
   - verb: assert_text
     selector: h1
     assert:
-      contains: Nico Stranquist
+      contains: Nicholas (Nico) Stranquist
+  - verb: assert_visible
+    selector: "#experience"
+  - verb: assert_text
+    selector: "#experience"
+    assert:
+      contains: Bayer Crop Science
   - verb: assert_visible
     selector: "#catalog"
-  - verb: assert_text
-    selector: body
-    assert:
-      contains: Public GitHub work
+  - verb: assert_count
+    selector: 'a[data-arrival-event="resume_pdf"]'
+    count:
+      equals: 3
+  - verb: assert_visible
+    selector: 'a.button[href="assets/resume/Nicholas_Stranquist_Resume.pdf"]'
   - verb: console
     console:
       reload: true
