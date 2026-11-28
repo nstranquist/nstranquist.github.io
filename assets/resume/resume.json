@@ -2,11 +2,11 @@
   "schema_version": 1,
   "source": "nicos-resume",
   "variant_id": "catalog-platform-v1.8.0",
-  "version": "v2.0.0",
+  "version": "v2.0.2",
   "pdf": {
     "path": "Nicholas_Stranquist_Resume.pdf",
-    "sha256": "122bc463117bd199642afc23d9071a3402c1669146ecacfd16e88744d12dcb82",
-    "bytes": 47874
+    "sha256": "c5710a56f8ad5c3e9414a4483a72adff7a5b50b5c5d098271df8e715389f7c73",
+    "bytes": 50227
   },
   "name": "Nicholas (Nico) Stranquist",
   "title": "Senior Software Engineer | Developer Platforms \u0026 AI Infrastructure",
@@ -29,7 +29,7 @@
       "display": "nstranquist.github.io"
     }
   ],
-  "summary": "Senior Software Engineer with 8+ years building developer platforms, full-stack products, and AI tools. At Bayer, built the Backstage portal for 1,000+ developers and 30,000+ repositories and oversaw the Cursor and GitHub Copilot rollout. Now open-sources Go tools for docs search, software catalogs, and AI agents.",
+  "summary": "Senior Software Engineer with 8+ years of experience, focused on developer platforms, AI tools, Go, and TypeScript. At Bayer, onboarded 100+ teams to Backstage and cut new-service setup from hours to minutes through golden paths and templates.",
   "experience": [
     {
       "company": "Independent / Open Source",
@@ -37,8 +37,8 @@
       "start": "Mar 2026",
       "end": "Present",
       "bullets": [
-        "Open-sourced 10+ developer tools in Go, TypeScript, and Swift and shipped 50+ stable GitHub releases with automated tests and runnable demos.",
-        "Built agent-ops and SessionPressure, Go tools for running many AI coding agents at once. They record what each agent did, saw, and called, and schedule agents by CPU, memory, and swap pressure."
+        "Open-sourced 10+ developer tools in Go, TypeScript, and Swift and shipped 50+ GitHub releases with automated tests and runnable demos.",
+        "Built agent-ops for local AI-agent activity records and SessionPressure to admit or defer concurrent work based on CPU, memory, and swap pressure. Both tools use Go."
       ]
     },
     {
@@ -47,10 +47,10 @@
       "start": "Jan 2021",
       "end": "Mar 2026",
       "bullets": [
-        "Built Bayer's Backstage developer portal from greenfield to maturity as the successor to its in-house platform. Onboarded 100+ teams and served 1,000+ developers across 30,000+ repositories.",
+        "Built Bayer's Backstage developer portal from greenfield, onboarded 100+ teams, and served 1,000+ developers across 30,000+ repositories.",
         "Created golden paths, software templates, and scorecards that cut new-service setup from hours to minutes. Added custom AI integrations to the portal.",
         "On Bayer's AI-Native Engineering team, oversaw the company-wide Cursor and GitHub Copilot rollout to 1,000+ developers, plus Claude Code trials.",
-        "Built the TypeScript SDK for secure integration of Bayer's generative-AI assistant into other web apps, with MSAL sign-on and cost tracking. Built AI workflows with AWS Bedrock, LangChain, and LangGraph.",
+        "Built the TypeScript SDK to embed Bayer's generative-AI assistant into other web apps, with MSAL sign-on and cost tracking. Built AI workflows with AWS Bedrock, LangChain, and LangGraph.",
         "Shipped customer-facing digital agriculture applications and backend services with TypeScript, React, Node.js, Python/FastAPI, GraphQL, and PostgreSQL on AWS, GCP, and Azure."
       ]
     },
