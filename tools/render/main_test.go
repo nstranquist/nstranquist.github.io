@@ -519,22 +519,49 @@ func TestExperienceRendersTheCareerExportVerbatim(t *testing.T) {
 			}
 		}
 	}
-	if !strings.Contains(html, "Resume "+site.Career.Version) {
-		t.Error("experience must name the resume version it renders")
+	if site.showResumePDF() && !strings.Contains(html, "Resume "+site.Career.Version) {
+		t.Error("experience must name the resume version it renders when resume_pdf is enabled")
 	}
 }
 
-func TestResumeLinksAreTrackedAndPointAtTheExportedPDF(t *testing.T) {
+func TestResumeLinksFollowFeatureFlag(t *testing.T) {
 	site := loadTestCatalog(t)
-	html := renderIndex(site)
+	enabled := true
+	disabled := false
+
+	site.Features.ResumePDF = &enabled
+	onHome := renderIndex(site)
+	on404 := render404(site)
 	for _, needle := range []string{
 		`href="` + site.Career.PDFHref + `" class="button" data-arrival-event="resume_pdf" data-arrival-surface="hero"`,
 		`href="` + site.Career.PDFHref + `" data-arrival-event="resume_pdf" data-arrival-surface="experience"`,
 		`href="/` + site.Career.PDFHref + `" data-arrival-event="resume_pdf" data-arrival-surface="footer"`,
+		"Resume " + site.Career.Version,
 	} {
-		if !strings.Contains(html, needle) {
-			t.Errorf("missing resume link %s", needle)
+		if !strings.Contains(onHome, needle) {
+			t.Errorf("resume_pdf=true index missing %s", needle)
 		}
+	}
+	if !strings.Contains(on404, `href="/`+site.Career.PDFHref+`"`) {
+		t.Error("resume_pdf=true 404 missing footer resume link")
+	}
+
+	site.Features.ResumePDF = &disabled
+	offHome := renderIndex(site)
+	off404 := render404(site)
+	for label, page := range map[string]string{"index": offHome, "404": off404} {
+		if strings.Contains(page, site.Career.PDFHref) {
+			t.Errorf("resume_pdf=false %s still links %s", label, site.Career.PDFHref)
+		}
+		if strings.Contains(page, `data-arrival-event="resume_pdf"`) {
+			t.Errorf("resume_pdf=false %s still emits resume_pdf arrival tracking", label)
+		}
+		if strings.Contains(page, "Resume (PDF)") {
+			t.Errorf("resume_pdf=false %s still renders Resume (PDF) label", label)
+		}
+	}
+	if !strings.Contains(offHome, `<a href="#experience" class="button">Experience</a>`) {
+		t.Error("resume_pdf=false hero should promote Experience to the primary button")
 	}
 }
 

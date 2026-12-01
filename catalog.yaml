@@ -6,6 +6,9 @@
 # with `make public-export` in ~/dev/nicos-resume; never edit it here.
 schema_version: 1
 resume: assets/resume/resume.json
+features:
+  # Keep Resume (PDF) links hidden until the resume review is approved.
+  resume_pdf: false
 identity:
   name: Nicholas (Nico) Stranquist
   role: Senior Software Engineer

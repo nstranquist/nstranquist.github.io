@@ -20,8 +20,22 @@ type Catalog struct {
 	Glossary      []GlossaryEntry `yaml:"glossary"`
 	// Resume is the repository-relative path of the nicos-resume career
 	// export. Career is loaded from it and is never authored here.
-	Resume string        `yaml:"resume"`
-	Career *PublicResume `yaml:"-"`
+	Resume   string        `yaml:"resume"`
+	Features Features      `yaml:"features"`
+	Career   *PublicResume `yaml:"-"`
+}
+
+type Features struct {
+	// ResumePDF controls whether Resume (PDF) links are rendered in the hero,
+	// Experience header, and footer. Nil defaults to true.
+	ResumePDF *bool `yaml:"resume_pdf"`
+}
+
+func (c Catalog) showResumePDF() bool {
+	if c.Features.ResumePDF == nil {
+		return true
+	}
+	return *c.Features.ResumePDF
 }
 
 type Identity struct {

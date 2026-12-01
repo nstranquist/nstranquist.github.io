@@ -50,15 +50,19 @@ func renderIndex(cat Catalog) string {
 		fmt.Fprintf(&b, "<p class=\"thesis\">%s</p>\n", xml(para))
 	}
 	b.WriteString("<p class=\"hero-actions\">")
-	fmt.Fprintf(&b, "%sResume (PDF)</a>", trackedHref(career.PDFHref, "button", "resume_pdf", "hero", ""))
-	b.WriteString(href("#experience", "text-link") + "Experience</a>")
+	if cat.showResumePDF() {
+		fmt.Fprintf(&b, "%sResume (PDF)</a>", trackedHref(career.PDFHref, "button", "resume_pdf", "hero", ""))
+		b.WriteString(href("#experience", "text-link") + "Experience</a>")
+	} else {
+		b.WriteString(href("#experience", "button") + "Experience</a>")
+	}
 	b.WriteString(href("#catalog", "text-link") + "See the work</a>")
 	if career.Email != "" {
 		b.WriteString(href("mailto:"+career.Email, "text-link") + "Email</a>")
 	}
 	b.WriteString("</p>\n</section>\n")
 
-	b.WriteString(renderExperience(career))
+	b.WriteString(renderExperience(career, cat.showResumePDF()))
 
 	b.WriteString("<section class=\"section wrap\" id=\"catalog\">\n")
 	b.WriteString("<div class=\"section-head\"><h2>Catalog</h2>")
@@ -149,18 +153,22 @@ func renderIndex(cat Catalog) string {
 	}
 	b.WriteString("</div>\n</section>\n")
 	b.WriteString("</main>\n")
-	b.WriteString(siteFooter(id, cat.Footnote, cat.Career))
+	b.WriteString(siteFooter(id, cat.Footnote, cat.Career, cat.showResumePDF()))
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
 }
 
 // renderExperience renders the career export verbatim. The text is the
 // claim-gated resume text, so the site never restates a number on its own.
-func renderExperience(career *PublicResume) string {
+func renderExperience(career *PublicResume, showResumePDF bool) string {
 	var b strings.Builder
 	b.WriteString("<section class=\"section wrap\" id=\"experience\">\n")
-	fmt.Fprintf(&b, "<div class=\"section-head\"><h2>Experience</h2><p class=\"meta\">Resume %s · %sPDF</a></p></div>\n",
-		xml(career.Version), trackedHref(career.PDFHref, "", "resume_pdf", "experience", ""))
+	if showResumePDF {
+		fmt.Fprintf(&b, "<div class=\"section-head\"><h2>Experience</h2><p class=\"meta\">Resume %s · %sPDF</a></p></div>\n",
+			xml(career.Version), trackedHref(career.PDFHref, "", "resume_pdf", "experience", ""))
+	} else {
+		b.WriteString("<div class=\"section-head\"><h2>Experience</h2></div>\n")
+	}
 	b.WriteString("<ol class=\"roles\">\n")
 	for _, role := range career.Experience {
 		b.WriteString("<li class=\"role\"><div class=\"role-head\">")
@@ -188,7 +196,7 @@ func render404(cat Catalog) string {
 	b.WriteString("<main id=\"main\" class=\"missing wrap\">\n<h1>Page not found.</h1>\n")
 	b.WriteString("<p>That page is not on this site. The home page lists the work.</p>\n")
 	b.WriteString("<p class=\"chips\">" + href("./", "chip") + "Return home</a></p>\n</main>\n")
-	b.WriteString(siteFooter(id, cat.Footnote, cat.Career))
+	b.WriteString(siteFooter(id, cat.Footnote, cat.Career, cat.showResumePDF()))
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
 }
@@ -241,14 +249,16 @@ func siteHeader(id Identity, onHome bool, alsoPublic bool) string {
 	return b.String()
 }
 
-func siteFooter(id Identity, note string, career *PublicResume) string {
+func siteFooter(id Identity, note string, career *PublicResume, showResumePDF bool) string {
 	if collapseWS(note) == "" {
 		note = "Source is on GitHub."
 	}
 	links := trackedHref(id.GitHub, "", "github_profile", "footer", "") + "GitHub</a>" + trackedHref(id.LinkedIn, "", "linkedin_profile", "footer", "") + "LinkedIn</a>"
 	if career != nil {
-		// Root-absolute, so the link also works from 404.html at any depth.
-		links += trackedHref("/"+career.PDFHref, "", "resume_pdf", "footer", "") + "Resume (PDF)</a>"
+		if showResumePDF {
+			// Root-absolute, so the link also works from 404.html at any depth.
+			links += trackedHref("/"+career.PDFHref, "", "resume_pdf", "footer", "") + "Resume (PDF)</a>"
+		}
 		if career.Email != "" {
 			links += href("mailto:"+career.Email, "") + "Email</a>"
 		}
