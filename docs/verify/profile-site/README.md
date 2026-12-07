@@ -9,8 +9,6 @@ This map defines the public behavior that must work before `nstranquist.github.i
 ## Automated production proof
 
 - [Managed-browser scenario](scenarios/canonical-profile-arrival.yaml)
-- Browser and NVR evidence belongs in `nicos-tools/nicos-dev/docs/verify/web-products/nstranquist-github-pages/`.
-- Run the scenario from the `nicos-tools` repository root after GitHub Pages publishes the source commit.
-- Do not commit generated evidence to this repository. Such a commit would start another Pages deployment and make the evidence stale.
+- Keep browser and visual-regression evidence outside this repository so commits do not trigger another Pages deployment and stale the evidence.
 
 Do not add cookies, visitor identifiers, IP addresses, user agents, referrers, or raw URLs to evidence or telemetry.

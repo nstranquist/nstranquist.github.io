@@ -33,11 +33,12 @@ func trackedHref(url, class, event, surface, product string) string {
 
 func renderIndex(cat Catalog) string {
 	id := cat.Identity
+	career := cat.Career
+	hasExperience := career != nil
 	var b strings.Builder
 	b.WriteString(pageHead(id, id.Name, collapseWS(id.Thesis), id.Site+"/", "#catalog", "Skip to work"))
-	b.WriteString(siteHeader(id, true, len(cat.AlsoPublic) > 0))
+	b.WriteString(siteHeader(id, true, len(cat.AlsoPublic) > 0, hasExperience))
 	b.WriteString("<main id=\"main\">\n")
-	career := cat.Career
 	kicker := collapseWS(id.Availability)
 	if kicker == "" {
 		kicker = "Public GitHub work"
@@ -50,19 +51,27 @@ func renderIndex(cat Catalog) string {
 		fmt.Fprintf(&b, "<p class=\"thesis\">%s</p>\n", xml(para))
 	}
 	b.WriteString("<p class=\"hero-actions\">")
-	if cat.showResumePDF() {
+	if career != nil && cat.showResumePDF() {
 		fmt.Fprintf(&b, "%sResume (PDF)</a>", trackedHref(career.PDFHref, "button", "resume_pdf", "hero", ""))
 		b.WriteString(href("#experience", "text-link") + "Experience</a>")
-	} else {
+		b.WriteString(href("#catalog", "text-link") + "See the work</a>")
+	} else if career != nil {
 		b.WriteString(href("#experience", "button") + "Experience</a>")
+		b.WriteString(href("#catalog", "text-link") + "See the work</a>")
+	} else {
+		b.WriteString(href("#catalog", "button") + "See the work</a>")
 	}
-	b.WriteString(href("#catalog", "text-link") + "See the work</a>")
-	if career.Email != "" {
+	if id.PrimarySite != "" {
+		b.WriteString(primarySiteHref(id.PrimarySite, "text-link") + strings.TrimPrefix(id.PrimarySite, "https://") + "</a>")
+	}
+	if career != nil && career.Email != "" {
 		b.WriteString(href("mailto:"+career.Email, "text-link") + "Email</a>")
 	}
 	b.WriteString("</p>\n</section>\n")
 
-	b.WriteString(renderExperience(career, cat.showResumePDF()))
+	if career != nil {
+		b.WriteString(renderExperience(career, cat.showResumePDF()))
+	}
 
 	b.WriteString("<section class=\"section wrap\" id=\"catalog\">\n")
 	b.WriteString("<div class=\"section-head\"><h2>Catalog</h2>")
@@ -192,7 +201,7 @@ func render404(cat Catalog) string {
 	id := cat.Identity
 	var b strings.Builder
 	b.WriteString(pageHead(id, "Page not found", "That address is not on this site.", id.Site+"/404.html", "./", "Skip to home"))
-	b.WriteString(siteHeader(id, false, false))
+	b.WriteString(siteHeader(id, false, false, cat.Career != nil))
 	b.WriteString("<main id=\"main\" class=\"missing wrap\">\n<h1>Page not found.</h1>\n")
 	b.WriteString("<p>That page is not on this site. The home page lists the work.</p>\n")
 	b.WriteString("<p class=\"chips\">" + href("./", "chip") + "Return home</a></p>\n</main>\n")
@@ -210,6 +219,9 @@ func pageHead(id Identity, title, description, canonical, skip, skipLabel string
 	fmt.Fprintf(&b, "<title>%s</title>\n", xml(title))
 	fmt.Fprintf(&b, "<meta name=\"description\" content=\"%s\">\n", xml(description))
 	fmt.Fprintf(&b, "<link rel=\"canonical\" href=\"%s\">\n", xml(canonical))
+	if id.PrimarySite != "" {
+		fmt.Fprintf(&b, "<link rel=\"me\" href=\"%s/\">\n", xml(strings.TrimRight(id.PrimarySite, "/")))
+	}
 	fmt.Fprintf(&b, "<meta property=\"og:type\" content=\"website\">\n")
 	fmt.Fprintf(&b, "<meta property=\"og:title\" content=\"%s\">\n", xml(title))
 	fmt.Fprintf(&b, "<meta property=\"og:description\" content=\"%s\">\n", xml(description))
@@ -226,7 +238,16 @@ func pageHead(id Identity, title, description, canonical, skip, skipLabel string
 	return b.String()
 }
 
-func siteHeader(id Identity, onHome bool, alsoPublic bool) string {
+func primarySiteHref(url, class string) string {
+	attrs := `href="` + xml(url) + `"`
+	if class != "" {
+		attrs += ` class="` + xml(class) + `"`
+	}
+	attrs += ` target="_blank" rel="noopener noreferrer me"`
+	return "<a " + attrs + ">"
+}
+
+func siteHeader(id Identity, onHome bool, alsoPublic bool, hasExperience bool) string {
 	experience, catalog, also, approach := "#experience", "#catalog", "#also-public", "#approach"
 	if !onHome {
 		experience, catalog, also, approach = "./#experience", "./#catalog", "./#also-public", "./#approach"
@@ -235,14 +256,18 @@ func siteHeader(id Identity, onHome bool, alsoPublic bool) string {
 	b.WriteString("<header class=\"site-header\">\n<div class=\"wrap\">\n")
 	b.WriteString(href("./", "brand") + markSVG() + "<span class=\"brand-name\">" + xml(id.Name) + "</span></a>\n")
 	b.WriteString("<nav aria-label=\"Primary\">\n")
-	fmt.Fprintf(&b, "%s</a>\n", navItem(experience, "experience", "Experience"))
+	if hasExperience {
+		fmt.Fprintf(&b, "%s</a>\n", navItem(experience, "experience", "Experience"))
+	}
 	fmt.Fprintf(&b, "%s</a>\n", navItem(catalog, "catalog", "Catalog"))
 	if alsoPublic {
 		fmt.Fprintf(&b, "%s</a>\n", navItem(also, "also-public", "Also on GitHub"))
 	}
-	fmt.Fprintf(&b, "%s</a>\n%sGitHub</a>\n",
-		navItem(approach, "approach", "Approach"),
-		trackedHref(id.GitHub, "", "github_profile", "nav", ""))
+	fmt.Fprintf(&b, "%s</a>\n", navItem(approach, "approach", "Approach"))
+	if id.PrimarySite != "" {
+		fmt.Fprintf(&b, "%s%s</a>\n", primarySiteHref(id.PrimarySite, ""), xml(strings.TrimPrefix(id.PrimarySite, "https://")))
+	}
+	fmt.Fprintf(&b, "%sGitHub</a>\n", trackedHref(id.GitHub, "", "github_profile", "nav", ""))
 	b.WriteString("</nav>\n")
 	b.WriteString("<button type=\"button\" class=\"theme-toggle\" data-theme-toggle aria-label=\"Color theme: System. Switch theme\">System</button>\n")
 	b.WriteString("</div>\n</header>\n")
@@ -253,7 +278,11 @@ func siteFooter(id Identity, note string, career *PublicResume, showResumePDF bo
 	if collapseWS(note) == "" {
 		note = "Source is on GitHub."
 	}
-	links := trackedHref(id.GitHub, "", "github_profile", "footer", "") + "GitHub</a>" + trackedHref(id.LinkedIn, "", "linkedin_profile", "footer", "") + "LinkedIn</a>"
+	links := ""
+	if id.PrimarySite != "" {
+		links += primarySiteHref(id.PrimarySite, "") + xml(strings.TrimPrefix(id.PrimarySite, "https://")) + "</a>"
+	}
+	links += trackedHref(id.GitHub, "", "github_profile", "footer", "") + "GitHub</a>" + trackedHref(id.LinkedIn, "", "linkedin_profile", "footer", "") + "LinkedIn</a>"
 	if career != nil {
 		if showResumePDF {
 			// Root-absolute, so the link also works from 404.html at any depth.
@@ -291,8 +320,8 @@ func renderMark() string {
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 79 79" role="img"><title>Catalog N</title>` + cells + `</svg>` + "\n"
 }
 
-func renderRobots(cat Catalog) string {
-	return "User-agent: *\nAllow: /\nSitemap: " + strings.TrimRight(cat.Identity.Site, "/") + "/\n"
+func renderRobots(_ Catalog) string {
+	return "User-agent: *\nAllow: /\n"
 }
 
 func navItem(url, section, label string) string {

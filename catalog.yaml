@@ -1,11 +1,10 @@
 # Public catalog for https://nstranquist.github.io/
 # Featured rows are selected work with a GitHub Release.
 # also_public holds other public source, including extracts without a tag.
-# Keep the story aligned with ~/dev/nstranquist/catalog.yaml.
-# The Experience section comes from the nicos-resume career export. Refresh it
-# with `make public-export` in ~/dev/nicos-resume; never edit it here.
+# Keep the story aligned with the GitHub profile repository catalog.yaml.
+# When Experience is enabled, refresh assets/resume/ from the resume repository's
+# `make public-export` target; never edit exported career data here.
 schema_version: 1
-resume: assets/resume/resume.json
 features:
   # Keep Resume (PDF) links hidden until the resume review is approved.
   resume_pdf: false
@@ -15,7 +14,7 @@ identity:
   location: St. Louis, MO
   thesis: >-
     Senior Software Engineer in St. Louis, MO. Developer platforms, full-stack
-    products, and AI tools. Career history, resume, and open-source work.
+    products, and AI tools. Open-source catalog and selected work.
   intro: |-
     I build developer platforms, full-stack products, and AI tools. At Bayer, I
     built the Backstage developer portal for 1,000+ developers and 30,000+
@@ -28,6 +27,7 @@ identity:
   github: https://github.com/nstranquist
   linkedin: https://linkedin.com/in/nstranquist
   site: https://nstranquist.github.io
+  primary_site: https://nicostran.com
 featured:
   - id: product.docs-puller
     name: docs-puller
@@ -131,11 +131,11 @@ featured:
     name: SessionPressure
     repo: nstranquist/session-pressure
     url: https://github.com/nstranquist/session-pressure
-    proof_url: https://github.com/nstranquist/session-pressure/releases/tag/v0.5.2
+    proof_url: https://github.com/nstranquist/session-pressure/releases/tag/v0.7.2
     license: Apache-2.0
     language: Go
     lane: host admission
-    proof: v0.5.2
+    proof: v0.7.2
     summary: Host admission for concurrent coding agents on one Mac.
     detail: >-
       Reads CPU, memory, thermal, and disk-write pressure, then admits or
@@ -165,11 +165,11 @@ also_public:
     name: SnapRef
     repo: nstranquist/snapref
     url: https://github.com/nstranquist/snapref
-    proof_url: https://github.com/nstranquist/snapref/releases/tag/v0.2.0-rc.2
+    proof_url: https://github.com/nstranquist/snapref/tree/v0.3.2
     license: Apache-2.0
     language: Go
     lane: browser automation
-    proof: v0.2.0-rc.2
+    proof: v0.3.2
     summary: Local browser automation for agents.
   - id: product.ngtm
     name: Nicos GTM

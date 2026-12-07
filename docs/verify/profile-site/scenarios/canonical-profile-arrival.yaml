@@ -31,5 +31,5 @@ steps:
       fail_on_error: true
   - verb: screenshot
     label: Canonical public profile
-    path: nicos-dev/docs/verify/web-products/nstranquist-github-pages/evidence/canonical-profile.png
+    path: /tmp/canonical-profile.png
     screenshot_mode: full-page

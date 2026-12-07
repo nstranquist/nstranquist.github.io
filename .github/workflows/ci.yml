@@ -3,6 +3,8 @@ on:
   push:
     branches: [master]
   pull_request:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -12,3 +14,28 @@ jobs:
         with:
           go-version: "1.24.x"
       - run: make test check
+  public-hygiene:
+    name: public hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Private-name scan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLIC_CHECK_PATTERNS: ${{ secrets.PUBLIC_CHECK_PATTERNS }}
+        run: |
+          if [ -z "$PUBLIC_CHECK_PATTERNS" ]; then
+            if [ "$EVENT_NAME" = pull_request ]; then
+              echo "::notice::PUBLIC_CHECK_PATTERNS is not available to this pull request; the push to master runs the scan"
+              exit 0
+            fi
+            echo "::error::secret PUBLIC_CHECK_PATTERNS is not set; this public repository fails CI without the private-name check"
+            exit 1
+          fi
+          patterns="$RUNNER_TEMP/public-check-patterns.txt"
+          printf '%s\n' "$PUBLIC_CHECK_PATTERNS" > "$patterns"
+          NICOS_PUBLIC_CHECK_PATTERNS="$patterns" perl scripts/public-hygiene-scan release HEAD

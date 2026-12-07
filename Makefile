@@ -1,4 +1,4 @@
-.PHONY: render check typecheck test verify serve
+.PHONY: render check typecheck test verify hygiene serve
 
 render:
 	go run ./tools/render --root .
@@ -11,6 +11,9 @@ typecheck:
 
 test:
 	go test ./tools/render
+
+hygiene:
+	perl scripts/public-hygiene-scan release HEAD
 
 verify: typecheck test render check
 

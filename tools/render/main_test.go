@@ -1,6 +1,9 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -27,7 +30,7 @@ var forbidden = []string{
 	"noise", "Noise", "getnoise.com", "EduRAIN",
 	"SmartSpectra", "smartspectra", "nvault", "pw-harness", "Garrid",
 	"farm-game", "runescape-sim", "MemeBattle", "sol-surfer", "idle-time",
-	"3,400+", "$50M", "nicostranquist.com", "616-1916",
+	"3,400+", "$50M", "nicostranquist.com", "616-1916", "@gmail.com",
 }
 
 func repoRoot(t *testing.T) string {
@@ -81,8 +84,20 @@ func TestIndexIsASiteNotAGreeting(t *testing.T) {
 	if !strings.Contains(html, "https://docs-puller-demo.nstranquist.workers.dev") {
 		t.Fatal("docs-puller live demo must be linked")
 	}
-	if !strings.Contains(html, "session-pressure/releases/tag/v0.5.2") {
-		t.Fatal("selected work must include SessionPressure v0.5.2")
+	if !strings.Contains(html, "session-pressure/releases/tag/v0.7.2") {
+		t.Fatal("selected work must include SessionPressure v0.7.2")
+	}
+	if !strings.Contains(html, "snapref/tree/v0.3.2") {
+		t.Fatal("Also on GitHub must include SnapRef v0.3.2")
+	}
+	if !strings.Contains(html, `<link rel="me" href="https://nicostran.com/">`) {
+		t.Fatal("index must include rel=me link to nicostran.com")
+	}
+	if !strings.Contains(html, `href="https://nicostran.com"`) || !strings.Contains(html, `rel="noopener noreferrer me"`) {
+		t.Fatal("index must cross-link nicostran.com with rel=me")
+	}
+	if strings.Contains(renderRobots(loadTestCatalog(t)), "Sitemap: https://nstranquist.github.io/") {
+		t.Fatal("robots.txt must not point Sitemap at the HTML homepage")
 	}
 	if !strings.Contains(html, "keepawake/releases/tag/v0.1.3") {
 		t.Fatal("Also on GitHub must include keepawake v0.1.3")
@@ -144,7 +159,6 @@ func TestRenderCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	copyResumeExport(t, repoRoot(t), root)
 	if err := os.WriteFile(filepath.Join(root, "catalog.yaml"), raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -479,33 +493,67 @@ func parseAnchors(page string) []parsedAnchor {
 	return out
 }
 
-func copyResumeExport(t *testing.T, from, to string) {
+func writeFixtureResumeExport(t *testing.T, to string) *PublicResume {
 	t.Helper()
-	entries, err := os.ReadDir(filepath.Join(from, "assets", "resume"))
+	pdfBytes := []byte("%PDF-1.7\n% synthetic fixture\n")
+	sum := sha256.Sum256(pdfBytes)
+	export := PublicResume{
+		SchemaVersion: 1,
+		Source:        "nicos-resume",
+		VariantID:     "catalog-platform-v1.8.0",
+		Version:       "v2.0.2",
+		PDF: PublicResumeFile{
+			Path:   "Nicholas_Stranquist_Resume.pdf",
+			SHA256: hex.EncodeToString(sum[:]),
+			Bytes:  len(pdfBytes),
+		},
+		Name:     "Nicholas (Nico) Stranquist",
+		Title:    "Senior Software Engineer",
+		Location: "St. Louis, MO",
+		Email:    "hello@nicostran.com",
+		Summary:  "Senior Software Engineer focused on developer platforms and AI tools.",
+		Experience: []PublicRole{
+			{
+				Company: "Bayer Crop Science",
+				Title:   "Software Engineer",
+				Start:   "Jan 2021",
+				End:     "Mar 2026",
+				Bullets: []string{"Built Bayer's Backstage developer portal for 1,000+ developers."},
+			},
+		},
+		Education: []PublicEducation{
+			{Institution: "University of Missouri-St. Louis", Degree: "B.S. Computer Science", End: "2021"},
+		},
+	}
+	dir := filepath.Join(to, "assets", "resume")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, export.PDF.Path), pdfBytes, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.MarshalIndent(export, "", "  ")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(to, "assets", "resume"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "resume.json"), raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	for _, entry := range entries {
-		payload, err := os.ReadFile(filepath.Join(from, "assets", "resume", entry.Name()))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(to, "assets", "resume", entry.Name()), payload, 0o644); err != nil {
-			t.Fatal(err)
-		}
+	loaded, err := loadPublicResume(to, "assets/resume/resume.json")
+	if err != nil {
+		t.Fatal(err)
 	}
+	return loaded
 }
 
 // The Experience section is the career export, verbatim: every role, date,
 // and bullet appears, and the site never authors career text itself.
 func TestExperienceRendersTheCareerExportVerbatim(t *testing.T) {
 	site := loadTestCatalog(t)
+	site.Career = writeFixtureResumeExport(t, t.TempDir())
 	html := renderIndex(site)
 	if !strings.Contains(html, `id="experience"`) || !strings.Contains(html, `data-section="experience"`) {
-		t.Fatal("index must render and link the Experience section")
+		t.Fatal("index must render and link the Experience section when career export is loaded")
 	}
 	for _, role := range site.Career.Experience {
 		for _, needle := range []string{role.Company, role.Title, role.Start + " – " + role.End} {
@@ -519,13 +567,17 @@ func TestExperienceRendersTheCareerExportVerbatim(t *testing.T) {
 			}
 		}
 	}
-	if site.showResumePDF() && !strings.Contains(html, "Resume "+site.Career.Version) {
+	enabled := true
+	site.Features.ResumePDF = &enabled
+	onHTML := renderIndex(site)
+	if !strings.Contains(onHTML, "Resume "+site.Career.Version) {
 		t.Error("experience must name the resume version it renders when resume_pdf is enabled")
 	}
 }
 
 func TestResumeLinksFollowFeatureFlag(t *testing.T) {
 	site := loadTestCatalog(t)
+	site.Career = writeFixtureResumeExport(t, t.TempDir())
 	enabled := true
 	disabled := false
 
@@ -561,7 +613,17 @@ func TestResumeLinksFollowFeatureFlag(t *testing.T) {
 		}
 	}
 	if !strings.Contains(offHome, `<a href="#experience" class="button">Experience</a>`) {
-		t.Error("resume_pdf=false hero should promote Experience to the primary button")
+		t.Error("resume_pdf=false hero with career data should promote Experience to the primary button")
+	}
+
+	// When resume export is removed while resume_pdf=false, omit Experience and promote See the work.
+	site.Career = nil
+	noCareerHome := renderIndex(site)
+	if strings.Contains(noCareerHome, `id="experience"`) || strings.Contains(noCareerHome, `mailto:`) {
+		t.Error("index without career export must omit Experience and personal mailto links")
+	}
+	if !strings.Contains(noCareerHome, `<a href="#catalog" class="button">See the work</a>`) {
+		t.Error("index without career export should promote See the work to primary button")
 	}
 }
 
@@ -576,8 +638,8 @@ func TestSiteNeverCarriesAPhoneNumber(t *testing.T) {
 
 func TestCareerExportMustMatchItsPDF(t *testing.T) {
 	root := t.TempDir()
-	copyResumeExport(t, repoRoot(t), root)
-	pdf := filepath.Join(root, "assets", "resume", loadTestCatalog(t).Career.PDF.Path)
+	career := writeFixtureResumeExport(t, root)
+	pdf := filepath.Join(root, "assets", "resume", career.PDF.Path)
 	if err := os.WriteFile(pdf, []byte("%PDF-1.7 tampered"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -588,12 +650,13 @@ func TestCareerExportMustMatchItsPDF(t *testing.T) {
 
 func TestIdentityMustMatchTheCareerExport(t *testing.T) {
 	root := t.TempDir()
-	copyResumeExport(t, repoRoot(t), root)
+	writeFixtureResumeExport(t, root)
 	raw, err := os.ReadFile(filepath.Join(repoRoot(t), "catalog.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	renamed := strings.Replace(string(raw), "name: Nicholas (Nico) Stranquist", "name: Someone Else", 1)
+	withResume := strings.Replace(string(raw), "schema_version: 1\n", "schema_version: 1\nresume: assets/resume/resume.json\n", 1)
+	renamed := strings.Replace(withResume, "name: Nicholas (Nico) Stranquist", "name: Someone Else", 1)
 	if err := os.WriteFile(filepath.Join(root, "catalog.yaml"), []byte(renamed), 0o644); err != nil {
 		t.Fatal(err)
 	}

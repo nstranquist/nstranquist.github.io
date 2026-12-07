@@ -30,9 +30,9 @@ Preconditions: run `make serve` from the repository root.
 
 ## Refreshing the career data
 
-Run `make public-export` in `~/dev/nicos-resume` after any resume release,
+Run `make public-export` in the private resume repository after any resume release,
 then `make verify` here. Never edit `assets/resume/` by hand: the export gates
-(one page, fonts, links, bullets, no phone) run only in nicos-resume.
+(one page, fonts, links, bullets, no phone) run only in the resume repository.
 
 ## Gotchas
 

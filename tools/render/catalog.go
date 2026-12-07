@@ -46,9 +46,10 @@ type Identity struct {
 	// Availability is an optional one-line hiring signal shown above the name.
 	Availability string `yaml:"availability"`
 	Intro        string `yaml:"intro"`
-	GitHub       string `yaml:"github"`
-	LinkedIn     string `yaml:"linkedin"`
-	Site         string `yaml:"site"`
+	GitHub      string `yaml:"github"`
+	LinkedIn    string `yaml:"linkedin"`
+	Site        string `yaml:"site"`
+	PrimarySite string `yaml:"primary_site"`
 }
 
 type GlossaryEntry struct {
@@ -95,14 +96,16 @@ func loadCatalog(path string) (Catalog, error) {
 	if err := cat.validate(); err != nil {
 		return Catalog{}, err
 	}
-	career, err := loadPublicResume(filepath.Dir(path), cat.Resume)
-	if err != nil {
-		return Catalog{}, err
+	if strings.TrimSpace(cat.Resume) != "" {
+		career, err := loadPublicResume(filepath.Dir(path), cat.Resume)
+		if err != nil {
+			return Catalog{}, err
+		}
+		if career.Name != cat.Identity.Name {
+			return Catalog{}, fmt.Errorf("identity.name %q must match the career export name %q", cat.Identity.Name, career.Name)
+		}
+		cat.Career = career
 	}
-	if career.Name != cat.Identity.Name {
-		return Catalog{}, fmt.Errorf("identity.name %q must match the career export name %q", cat.Identity.Name, career.Name)
-	}
-	cat.Career = career
 	return cat, nil
 }
 
@@ -122,8 +125,11 @@ func (c Catalog) validate() error {
 	if len(c.Glossary) == 0 {
 		return fmt.Errorf("glossary is required")
 	}
-	if strings.TrimSpace(c.Resume) == "" {
-		return fmt.Errorf("resume (career export path) is required")
+	if c.Identity.PrimarySite != "" && !strings.HasPrefix(c.Identity.PrimarySite, "https://") {
+		return fmt.Errorf("identity.primary_site must be an https URL")
+	}
+	if c.showResumePDF() && strings.TrimSpace(c.Resume) == "" {
+		return fmt.Errorf("resume (career export path) is required when features.resume_pdf is enabled")
 	}
 	seen := map[string]struct{}{}
 	validate := func(label string, products []Product, requireRelease bool) error {
